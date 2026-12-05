@@ -46,11 +46,27 @@ VD: các dữ liệu sau khi đóng gói
 ## 3. 
 
 # II. IPv4 và IPv6
-## IPv4 
+## IPv4 (Internet protocol version 4)
 ### 1. Định nghĩa
 - Là một giao thức thuộc tầng 3 (network) trong mô hình OSI, có 2 chức năng chính:
   + Cung cấp địa chỉ IP để xác định thiết bị hoặc giao diện mạng
   + Giúp các router chuyển tiếp gói tin đến mạng đích dựa trên địa chỉ IP
-
 ### 2. Cấu trúc của một địa chỉ IPv4
+- Ví dụ một cấu trúc IPv4:
+<img width="1160" height="470" alt="image" src="https://github.com/user-attachments/assets/7031f9cb-8cc4-42df-b117-6beed1466633" />
+- Với 32 bit, IPv4 có thể tạo ra khoảng 4,3 tỷ địa chỉ IPv4
+- IPv4 được chia thành 4 phần gọi là Octet
+  + Mỗi octet có 8 bit
+  + Các octet được phân cách bằng dấu chấm
+  + Mỗi octet có giá trị từ 0 đến 255
+- Chia làm 2 thành phần:
+  + Network ID: xác định thiết bị thuộc mạng nào
+  + Host ID: xác định thiết bị nào trong mạng đó
+    <img width="1150" height="348" alt="image" src="https://github.com/user-attachments/assets/a067fff1-c7c1-41e6-a439-092330365032" />
+- Cả 2 máy tính có thể có cùng Network ID là `192.168.1`, nhưng Host ID khác nhau
+=> Có nghĩa là chúng thuộc cùng một mạng con (subnet), nhưng là 2 thiết bị khác nhau
+
+>[!NOTE]
+>Network ID và Host ID không phải lục nào cũng được chia theo ranh giới của từng octet, subnet mask hoặc CIDR mới xác định chính xác ranh giới này
+
 
