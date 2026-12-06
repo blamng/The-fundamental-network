@@ -43,7 +43,89 @@ VD: các dữ liệu sau khi đóng gói
 - Tầng 3: IP header + segment = packet
 - Tầng 2: Ethernet header + packet + trailer = frame
 - Tầng 1: bits
-## 3. 
+## 3. Hoạt động từng tầng OSI
+### T1 - Tầng vật lý
+- **Nhiệm vụ:** chịu trách nhiệm truyền các bit (0, 1) thông qua môi trường vật lý bằng tín hiệu đèn, ánh sáng hoặc sóng vô tuyến
+-  Giả sử 2 máy tính kết nối với nhau bằng cáp Ethernet:
+  + Layer 2 cung cấp 1 frame cho layer 1
+  + Layer 1 tiếp nhận chuỗi bit của frame
+  + Phần cứng mã hóa các bit thành tín hiệu vật lý theo công nghệ truyền dẫn được sử dụng
+  + Tín hiệu di chuyển qua cáp mạng
+  + Thiết bị nhận tiếp nhận tín hiệu
+  + Phần cứng giải mã tín hiệu để khôi phục chuỗi bit ban đầu
+    <img width="1142" height="634" alt="image" src="https://github.com/user-attachments/assets/75dac974-5975-4a6f-9c8a-3a6806aec021" />
+- Thiết bị hoạt động ở layer 1:
+  + Repeater: khuếch đại hoặc tái tạo tín hiệu để mở rộng phạm vi truyền
+  + Hub: phát tín hiệu nhận được ra cổng khác
+  + Cáp mạng, đầu nối và bộ thu phát tín hiệu
+- Ở tầng này, các vấn đề thường liên quan đến bảo mật vật lý:
+  + Attacker cắm thiết bị trái phép vào cổng mạng. VD: cắp laptop cá nhân vào một cổng LAN đang để trống trong văn phòng, từ đó có thể xâm nhập vào mạng nội bộ
+  + Nghe lén tín hiệu trong một môi trường truyền dẫn không được bảo vệ (mã hóa dữ liệu khi truyền giúp ngăn kẻ tấn công đọc được nội dung dữ liệu ngay cả khi họ thu nhập được các gói tin. Vd: HTTPS sử dugnj TLS để bảo vệ dữ liệu trao đổi giữa trình duyệt và máy chủ)
+- Layer 1 không hiểu IP, MAC, TCP hay HTTP, nó chỉ xử lý việc truyền và nhận tín hiệu mang các bit
+### T2 - Tầng liên kết dữ liệu (data link)
+- **Nhiệm vụ:** chịu trách nhiệm truyền dữ liệu giữa các thiết bị trên cùng một liên kết mạng, sử dụng cơ chế đóng gói frame và địa chỉ MAC trong ethernet
+- **MAC Address** là địa chỉ được sử dụng ở tầng lk dữ liệu để nhận diện giao diện mạng trong các công nghệ như ethernet. Một địa chỉ MAC thường có độ dài 48 bit, đường biểu diễn bằng 12 ký tự. Vd: `00:1A:2B:3C:4D:5E`(mỗi cặp ký tự hex tương ứng với 8 bit)
+  + MAC thường được gắn cho giao diện mạng, ví dụ như card ethernet hoặc wi-fi
+- Khi layer 3 chuyển một IP packet xuống layer 2, data link sẽ đóng gói packet thành một frame
+  + Ví dụ: <img width="1236" height="488" alt="image" src="https://github.com/user-attachments/assets/0b9a87ad-53cc-4821-8052-f71ffd20f06f" />
+- Switch là thiết bị phổ biến hoạt động tại layer 2, sử dụng MAC address để quyết định chuyển frame ra cổng nào.
+<img width="1240" height="604" alt="image" src="https://github.com/user-attachments/assets/e0079660-820a-4017-805a-824ff1602d04" />
+- Khi máy A gửi frame đến máy B:
+  + Switch nhận frame từ cổng của máy A
+  + Switch đọc source MAC để biết rằng máy A nằm ở cổng đó
+  + Switch đọc destination MAC
+  + Switch tra cứu MAC address table
+  + Nếu biết máy B ở cổng nào, switch chuyển frame đến cổng tương ứng
+  + Nếu chưa biết MAC đích, switch thường flood frame ra các cổng phù hợp trong cùng VLAN, trừ cổng nhận
+
+>[!NOTE]
+>- Payload: chứa dữ liệu tầng trên, thường là IP packet
+>- EtherType là trường dùng để xác định giao thức đóng gói bên trong ethernet frame. Vd: IPv4 hay IPv6
+>- IP packet (gói tin IP) là một đơn vị dữ liệu đc sử dụng ở layer 3
+>- IP packet gồm IP header (địa chỉ IP nguồn, địa chỉ IP đích, TTL-giới hạn số lượng router mà packet có thể đi qua, protocol - cho biết giao thức tầng trên - ví dụ TCP hoặc UDP) và payload (chứa dữ liệu cần truyền)
+>- Quy trình:
+>  + Máy tính tạo dữ liệu cần gửi
+>  + TCP chia dữ liệu thành các segment (nếu sd TCP)
+>  + IP đóng gói các segment vào IP packet, thêm địa chỉ IP nguồn và đích
+>  + Router đọc thông tin IP header để quyết định packet đi đâu
+>  + Packet đến máy chỉ đích và được xử lý
+>    <img width="1078" height="464" alt="image" src="https://github.com/user-attachments/assets/ce478ee5-8fc9-434c-b59c-3ceb3a619f25" />
+
+>[!IMPORTANT]
+>- Destination IP là địa chỉ IP của thiết bị đích cuối cùng mà dữ liệu muốn đến
+>- Destination MAC là địa chỉ MAC của thiết bị nhận frame trên chặng truyền hiện tại, tức là địa chỉ MAC của thiết bị tiếp theo (nãy giờ cứ thắc mắc 2 địa chỉ dùng để làm gì mãi:)))
+>=> Destination IP sẽ không thay đổi trong suốt quá trình định tuyến (trừ khi NAT), còn MAC nguồn và MAC đích sẽ thay đổi khi packet đi qua các mạng layer 2 khác nhau
+>- Ví dụ: <img width="1242" height="548" alt="image" src="https://github.com/user-attachments/assets/c38bf111-6018-46d7-9304-359134d91c94" />
+### T3 - Tầng mạng
+- **Nhiệm vụ:** giải quyết câu hỏi packet cần đi đến địa chỉ IP nào và được chuyển tiếp qua mạng thế nào
+- Ví dụ: máy A nằm trong mạng LAN của trường đại học, máy chủ B nằm trong trung tâm dữ liệu ở quốc gia khác. 2 thiết bị không nằm trong cùng một mạng LAN, switch thông thường không thể tự đảm nhiệm việc định tuyến giữa 2 mạng IP khác nhau. Vậy làm cách nào để có thể đi từ mạng của máy A đến mạng của máy chủ B? => Đây chính là nhiệm vụ của tầng 3
+#### IP Address hoạt động thế nào?
+- IP (internet protocol) là giao thức cốt lõi của tầng mạng, nó cung cấp cơ chế địa chỉ hóa và chuyển tiếp packet giữa các mạng
+- IP header chứa các thông tin cần thiết để xử lý và chuyển tiếp packet
+<img width="1278" height="756" alt="image" src="https://github.com/user-attachments/assets/7b5fc331-2085-4e08-868f-bc501971ef52" />
+- TTL giảm đi mỗi khi packet được router xử lý để chuyển tiếp. Khi TTL về 0, router loại bỏ packet và thường gửi thông báo ICMP về nguồn => giúp tránh tình trạng packet di chuyển vô hạn trong mạng khi có lỗi định tuyến
+#### Router hoạt động thế nào
+- Nhiệm vụ chính là chuyển tuyến packet giữa các mạng IP
+
+#### Một số giao thức quan trọng ở layer 3
+- IPv4: địa chỉ hóa và chuyển tiếp packet
+- IPv6: phiên bản IP mới hơn
+- ICMP: thông báo lỗi và hỗ trợ chẩn đoán mạng
+- IPsec: cung cấp cơ chế bảo vệ ở tầng IP
+- OSPF: giao thức định tuyến nội bộ
+- BGP: giao thức định tuyến giữa các hệ thống mạng lớn
+#### Một số lệnh liên quan
+- `ip addr`: xem địa chỉ ip trên linux
+- `ip route`: xem bảng định tuyến
+- `ping 8.8.8.8`: xem bảng định tuyến
+- `traceroute 8.8.8.8`: kiểm tra khả năng liên lạc bằng ICMP Echo
+#### Kiến thức layer 3 được sử dụng trong pentest
+- Network discovery: xác định các mạng và thiết bị có thể tiếp cận
+- Network scanning: sử dụng Nmap để khám phá host
+- Routing analysis: phân tích đường đi của packet
+- IP spoofing: giả mạo địa chỉ IP nguồn trong một số tình huống
+- Firewall analysis: hiểu cách các quy tắc lọc IP hoạt động
+- Network segmentation: kiểm tra việc phân chia mạng và kiểm soát truy cập giữa các vùng
 
 # II. IPv4 và IPv6
 ## IPv4 (Internet protocol version 4)
